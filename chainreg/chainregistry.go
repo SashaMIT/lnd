@@ -13,8 +13,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/btcsuite/btcd/btcjson"
 	"github.com/btcsuite/btcd/chaincfg/chainhash"
 	"github.com/btcsuite/btcd/rpcclient"
+	"github.com/btcsuite/btcd/wire"
 	"github.com/btcsuite/btcwallet/chain"
 	"github.com/lightninglabs/neutrino"
 	"github.com/lightningnetwork/lnd/blockcache"
@@ -178,6 +180,12 @@ type PartialChainControl struct {
 	// the wallet and do things such as rescanning, sending transactions,
 	// notifications for received funds, etc.
 	ChainSource chain.Interface
+
+	// PackageSubmitter submits a topologically sorted transaction package
+	// through the configured full-node backend. It is set for bitcoind and
+	// left nil for backends without atomic package submission.
+	PackageSubmitter func([]*wire.MsgTx, *float64) (
+		*btcjson.SubmitPackageResult, error)
 
 	// RoutingPolicy is the routing policy we have decided to use.
 	RoutingPolicy models.ForwardingPolicy
@@ -421,6 +429,13 @@ func NewPartialChainControl(cfg *Config) (*PartialChainControl, func(), error) {
 		chainConn, err := rpcclient.New(rpcConfig, nil)
 		if err != nil {
 			return nil, nil, err
+		}
+
+		cc.PackageSubmitter = func(txns []*wire.MsgTx,
+			maxFeeRate *float64) (*btcjson.SubmitPackageResult,
+			error) {
+
+			return submitPackage(chainConn, txns, maxFeeRate)
 		}
 
 		// Before we continue any further, we'll ensure that the

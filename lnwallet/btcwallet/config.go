@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/btcsuite/btcd/btcjson"
 	"github.com/btcsuite/btcd/chaincfg"
 	"github.com/btcsuite/btcd/wire"
 	"github.com/btcsuite/btcwallet/chain"
@@ -51,6 +52,13 @@ type Config struct {
 	// the wallet and do things such as rescanning, sending transactions,
 	// notifications for received funds, etc.
 	ChainSource chain.Interface
+
+	// PackageSubmitter optionally submits a topologically sorted
+	// transaction package through the full-node backend. This hook keeps
+	// v0.21 on btcwallet v0.16 while exposing bitcoind's submitpackage RPC,
+	// which btcwallet only added to its chain interface in v0.18.
+	PackageSubmitter func([]*wire.MsgTx, *float64) (
+		*btcjson.SubmitPackageResult, error)
 
 	// NetParams is the net parameters for the target chain.
 	NetParams *chaincfg.Params

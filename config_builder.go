@@ -675,6 +675,7 @@ func (d *DefaultWalletImpl) BuildWalletConfig(ctx context.Context,
 		Wallet:           walletInitParams.Wallet,
 		LoaderOptions:    []btcwallet.LoaderOption{dbs.WalletDB},
 		ChainSource:      partialChainControl.ChainSource,
+		PackageSubmitter: partialChainControl.PackageSubmitter,
 		WatchOnly:        d.watchOnly,
 		MigrateWatchOnly: d.migrateWatchOnly,
 	}
